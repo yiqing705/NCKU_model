@@ -1,8 +1,8 @@
 # 成大校園 3D 漫遊｜願景與路線圖
 
-更新日期：2026-12-24  
-GitHub 專案：[`yiqing705/CCSH_model`](https://github.com/yiqing705/CCSH_model)  
-目前主分支提交：`8c5e8b1`
+- 更新日期：2026-12-24
+- GitHub 專案：[`yiqing705/NCKU_model`](https://github.com/yiqing705/NCKU_model)
+- 目前主分支成大版本提交：`8c5e8b1`
 
 ## 願景
 
@@ -12,7 +12,7 @@ GitHub 專案：[`yiqing705/CCSH_model`](https://github.com/yiqing705/CCSH_model
 
 ## 目前狀態
 
-- 專案已同步到上游 `timcsy/CCSH_model` 的最新基底，並將成大版本推到 fork 的 `main` 分支。
+- 專案已同步到上游 `timcsy/CCSH_model` 的最新基底；原 fork 已改名為 `yiqing705/NCKU_model`，成大版本在其 `main` 分支。
 - 入口已改為成大八校區漫遊：光復、成功、自強、成杏、力行、敬業、勝利、東寧。
 - 目前場景是程序生成的示意模型。校區與建物清單參考成大校園圖和建物分布資料，但多數建物座標、足跡、尺寸、樓層和立面仍是估值，不能視為測繪成果。
 - 已加入較豐富的建物立面、屋頂量體、翼樓、步道、綠地和樹冠；視覺仍未達到影片中的真實建築模型精度。
@@ -39,7 +39,7 @@ GitHub 專案：[`yiqing705/CCSH_model`](https://github.com/yiqing705/CCSH_model
 - [ ] 在 GitHub 專案的 **Settings → Pages → Build and deployment**，確認來源設定為 **GitHub Actions**。
 - [ ] 在 **Actions** 頁籤執行 `Deploy NCKU campus to GitHub Pages`；如果 workflow 已自動執行，檢查最近一次 run。
 - [ ] 確認 build、artifact upload 和 deploy jobs 都成功，並確認 `github-pages` environment 有部署紀錄。
-- [ ] 開啟預期網址 `https://yiqing705.github.io/CCSH_model/`，確認首頁、Three.js 場景和互動控制可用。
+- [ ] 開啟預期網址 `https://yiqing705.github.io/NCKU_model/`，確認首頁、Three.js 場景和互動控制可用。
 - [ ] 將實際成功的 Pages URL 和部署日期補到 README 與本計畫。
 
 ### 2. 建立可靠的校園空間資料
