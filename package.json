@@ -1,13 +1,11 @@
 {
-  "name": "ccsh_model",
+  "name": "ncku_campus",
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "npm run test:core && node tests/west-stair.cjs && node tests/tour.cjs && node tests/shared.cjs && node tests/basement-flight.cjs && node tests/garage-end.cjs && node tests/west-grade.cjs && node tests/verify.cjs && node tests/plaza-test.cjs && node tests/track-test.cjs && node tests/route-test.cjs && node tests/mobile.cjs",
-    "build": "esbuild src/main.js --bundle --minify --outfile=campus.js",
-    "build:pages": "npm run build && node scripts/package-pages.cjs",
-    "bench": "node scripts/benchmark.cjs",
-    "test:core": "node tests/geometry-audit.mjs && node tests/regions.mjs && node tests/surfaces.mjs && node tests/film-structure.cjs && node tests/north-apron.cjs"
+    "test": "node tests/verify.cjs && node tests/plaza-test.cjs && node tests/track-test.cjs",
+    "build": "esbuild src/ncku.js --bundle --minify --outfile=campus.js",
+    "build:pages": "npm run build && node scripts/package-pages.cjs"
   },
   "keywords": [],
   "author": "",
