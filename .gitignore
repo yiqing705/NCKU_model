@@ -1,6 +1,7 @@
 node_modules/
 references/inbox/
-references/
+references/*
+!references/README.md
 dist/
 .DS_Store
 .env

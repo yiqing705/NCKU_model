@@ -19,6 +19,7 @@
 - GitHub Actions workflow 已存在於 `.github/workflows/pages.yml`：推送到 `main` 或手動啟動時，執行 `npm ci`、`npm run build:pages`，再上傳 `dist/` 並部署到 Pages。
 - `npm run build:pages` 最近已成功；`dist/` 由 `scripts/package-pages.cjs` 產生，包含網頁入口、打包程式與 Three.js 授權檔。
 - **線上發布已確認。** 2026-12-31（UTC）檢查 GitHub Actions 公開頁，最近兩次 Pages workflow 均成功；`https://yiqing705.github.io/NCKU_model/` 回應 HTTP 200。Settings 頁與 Pages API 受匿名存取限制，但成功部署證實 Actions 發布路徑已啟用。
+- **GIS 來源查核受阻。** 2026-12-31（UTC）官方 GIS 網站在命令列和瀏覽器都連線逾時；校園圖與建物分布 PDF 回應 HTTP 403。已記錄於 `references/README.md` 和 `knowledge/decision.md`，來源及資料再發布權仍未確認。
 
 ## 已完成
 
@@ -44,7 +45,7 @@
 
 ### 2. 建立可靠的校園空間資料
 
-- [ ] 盤點成大官方 GIS 的建物範圍圖、正射影像圖層，以及校方可公開使用的下載或服務介面。
+- [ ] 盤點成大官方 GIS 的建物範圍圖、正射影像圖層，以及校方可公開使用的下載或服務介面。（官方 map.php 目前逾時，圖層清單尚未取得；見 `references/README.md`。）
 - [ ] 確認每份資料的授權、來源、日期和可否隨網站發布；把來源與限制記錄在 `references/` 或資料說明文件。
 - [ ] 以校區平面圖和 GIS 資料校正八校區相對位置、建物足跡、道路、步道和主要空地。
 - [ ] 為主要建物補上可查證的樓層或高度資料；無法查證的欄位保留「估值」標記。
