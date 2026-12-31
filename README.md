@@ -2,6 +2,8 @@
 
 以成大校區平面圖和校園空拍／導覽影像為參考的互動 3D 示意模型。入口頁呈現成大在臺南的八個校區，可鳥瞰、步行和依名稱定位建物。
 
+線上體驗：[https://yiqing705.github.io/NCKU_model/](https://yiqing705.github.io/NCKU_model/)（2026-12-31 查核可連線）
+
 ## 校區與內容
 
 目前收錄光復、成功、自強、成杏、力行、敬業、勝利、東寧校區。校區相對位置依[成大校區平面圖](https://adms-acad.ncku.edu.tw/var/file/44/1044/img/4427/118862549.pdf)整理；主要建物名稱參考[成大建築物單位分佈表](https://secr.ncku.edu.tw/var/file/24/1024/img/117/m847.pdf#page=15)；榕園、成功湖、操場等景觀參照平面圖和[成大校園 4K 導覽](https://youtu.be/sl3tC0zGYlI)。各校區內的建物方塊位置為示意排布。

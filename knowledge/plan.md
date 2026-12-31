@@ -18,7 +18,7 @@
 - 已加入較豐富的建物立面、屋頂量體、翼樓、步道、綠地和樹冠；視覺仍未達到影片中的真實建築模型精度。
 - GitHub Actions workflow 已存在於 `.github/workflows/pages.yml`：推送到 `main` 或手動啟動時，執行 `npm ci`、`npm run build:pages`，再上傳 `dist/` 並部署到 Pages。
 - `npm run build:pages` 最近已成功；`dist/` 由 `scripts/package-pages.cjs` 產生，包含網頁入口、打包程式與 Three.js 授權檔。
-- **線上發布尚待確認。** 目前無法確認 repo 的 Pages 設定是否已啟用，也未確認部署網址是否已成功上線。環境沒有 `gh` CLI，Pages API 查詢回傳 HTTP 403。
+- **線上發布已確認。** 2026-12-31（UTC）檢查 GitHub Actions 公開頁，最近兩次 Pages workflow 均成功；`https://yiqing705.github.io/NCKU_model/` 回應 HTTP 200。Settings 頁與 Pages API 受匿名存取限制，但成功部署證實 Actions 發布路徑已啟用。
 
 ## 已完成
 
@@ -36,11 +36,11 @@
 
 ### 1. 確認 GitHub Pages 首次發布
 
-- [ ] 在 GitHub 專案的 **Settings → Pages → Build and deployment**，確認來源設定為 **GitHub Actions**。
-- [ ] 在 **Actions** 頁籤執行 `Deploy NCKU campus to GitHub Pages`；如果 workflow 已自動執行，檢查最近一次 run。
-- [ ] 確認 build、artifact upload 和 deploy jobs 都成功，並確認 `github-pages` environment 有部署紀錄。
-- [ ] 開啟預期網址 `https://yiqing705.github.io/NCKU_model/`，確認首頁、Three.js 場景和互動控制可用。
-- [ ] 將實際成功的 Pages URL 和部署日期補到 README 與本計畫。
+- [x] 確認 GitHub Pages 可透過 **GitHub Actions** 發布。Settings 頁匿名存取受限；成功的 Pages deploy job 證實此發布路徑已啟用。
+- [x] 在 **Actions** 頁籤執行 `Deploy NCKU campus to GitHub Pages`；如果 workflow 已自動執行，檢查最近一次 run。2026-12-31 查核時最近兩次 run 均成功。
+- [x] 確認 build 與 deploy jobs 成功，並確認 deploy job 在 `github-pages` environment 執行。workflow 的 build 工作包含 Pages artifact 打包與上傳步驟。
+- [x] 開啟預期網址 `https://yiqing705.github.io/NCKU_model/`，確認首頁、校區場景與操作控制可用；頁面回應 HTTP 200，校區按鈕可操作。
+- [x] 將實際成功的 Pages URL 和查核日期補到 README 與本計畫。
 
 ### 2. 建立可靠的校園空間資料
 
@@ -73,6 +73,8 @@
 2. 將變更推送到 `main`；workflow 會安裝依賴、建置並上傳 `dist/` artifact。
 3. 部署 job 將 artifact 發布到 GitHub Pages。也可從 GitHub Actions 手動執行 workflow。
 4. 在 Actions run 和 Pages 網址檢查部署結果。部署失敗時先查看 build／deploy job log，再修正 workflow 或建置產物。
+
+最近查核：2026-12-31（UTC），Actions run 成功，Pages 網址回應 HTTP 200。
 
 本機常用命令：
 
