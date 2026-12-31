@@ -17,9 +17,10 @@ const viewport = {width: 1280, height: 800}
 
     const tick = time => page.evaluate(time => {
       const callback = window.nextFrame
-      if (!callback) throw new Error('Campus animation frame is not ready')
+      if (!callback) return false
       window.nextFrame = null
       callback(time)
+      return true
     }, time)
     const assertFocused = async locator => {
       const box = await locator.boundingBox()
@@ -51,8 +52,10 @@ const viewport = {width: 1280, height: 800}
       })
       window.labelStyleObserver = observer
     })
-    await tick(1056)
-    await tick(1072)
+    assert.equal(await page.evaluate(() => window.nextFrame ?? null), null,
+      'The static bird\'s-eye view should not keep requesting animation frames')
+    assert.equal(await tick(1056), false)
+    assert.equal(await tick(1072), false)
     assert.equal(await page.evaluate(() => window.labelStyleMutations), 0,
       'Aerial labels should not be repositioned on unchanged frames')
 
@@ -114,9 +117,10 @@ const viewport = {width: 1280, height: 800}
     await mobilePage.locator('#destination option[value="b:0"]').waitFor({state: 'attached'})
     const mobileTick = time => mobilePage.evaluate(time => {
       const callback = window.nextFrame
-      if (!callback) throw new Error('Mobile animation frame is not ready')
+      if (!callback) return false
       window.nextFrame = null
       callback(time)
+      return true
     }, time)
     await mobileTick(1000)
     assert.equal(await mobilePage.locator('#pad').isVisible(), true, 'Touch movement pad should appear on mobile')

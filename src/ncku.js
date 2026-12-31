@@ -195,7 +195,7 @@ flushInstances()
 
 const viewBounds=new T.OrthographicCamera(-1,1,1,-1,1,6000)
 viewBounds.up.set(0,0,-1)
-let x=-590,z=-64,yaw=0,pitch=.12,topView=true,tilted=true,keys={},drag=null,aerialFocus=null,aerialCameraDirty=true
+let x=-590,z=-64,yaw=0,pitch=.12,topView=true,tilted=true,keys={},drag=null,aerialFocus=null,aerialCameraDirty=true,framePending=false
 document.querySelector('#angle').textContent='切換正俯視'
 camera.position.set(x,85,z);camera.rotation.set(pitch,yaw,0,'YXZ')
 const mode=document.querySelector('#mode'),select=document.querySelector('#destination'),labelToggle=document.querySelector('#names')
@@ -211,12 +211,12 @@ function setNameVisibility(){
  document.body.classList.toggle('show-buildings',allNameMode)
  labelToggle.textContent=allNameMode?'隱藏樓名':'顯示樓名'
 }
-function toggle(){topView=!topView;if(topView){aerialFocus=null;aerialCameraDirty=true}document.body.classList.toggle('air',topView);mode.textContent=topView?'回到步行':'全校鳥瞰'}
+function toggle(){topView=!topView;if(topView){aerialFocus=null;aerialCameraDirty=true}document.body.classList.toggle('air',topView);mode.textContent=topView?'回到步行':'全校鳥瞰';requestFrame()}
 function focusAerial(x,z,width,depth){
- aerialFocus={x,z,width,depth};aerialCameraDirty=true;topView=true;document.body.classList.add('air');mode.textContent='回到步行'
+ aerialFocus={x,z,width,depth};aerialCameraDirty=true;topView=true;document.body.classList.add('air');mode.textContent='回到步行';requestFrame()
 }
 mode.onclick=toggle
-document.querySelector('#angle').onclick=()=>{tilted=!tilted;aerialCameraDirty=true;document.querySelector('#angle').textContent=tilted?'切換正俯視':'切換斜視'}
+document.querySelector('#angle').onclick=()=>{tilted=!tilted;aerialCameraDirty=true;document.querySelector('#angle').textContent=tilted?'切換正俯視':'切換斜視';if(topView)requestFrame()}
 labelToggle.onclick=()=>{allNameMode=!allNameMode;setNameVisibility()}
 select.onchange=()=>{
  const value=select.value
@@ -250,7 +250,7 @@ function mapDraw(){
 }
 mapDraw()
 
-function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();aerialCameraDirty=true}
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();aerialCameraDirty=true;if(topView)requestFrame()}
 onresize=resize;resize()
 const free=(u,v)=>Math.abs(u)<880&&Math.abs(v)<850&&!collision.some(([a,b,w,d])=>Math.abs(u-a)<w&&Math.abs(v-b)<d)
 function safeWalkPoint(x,z,obstacle){
@@ -276,7 +276,9 @@ for(const b of document.querySelectorAll('#pad button')){
 }
 
 let last=performance.now()
+function requestFrame(){if(framePending)return;framePending=true;requestAnimationFrame(frame)}
 function frame(now){
+ framePending=false
  const dt=Math.min(.05,(now-last)/1000);last=now
  const f=Number(!!(keys.KeyW||keys.ArrowUp))-Number(!!(keys.KeyS||keys.ArrowDown)),s=Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft))
  if(!topView){const speed=dt*(keys.ShiftLeft?140:72)/Math.max(1,Math.hypot(f,s)),dx=speed*(s*Math.cos(yaw)-f*Math.sin(yaw)),dz=speed*(-f*Math.cos(yaw)-s*Math.sin(yaw));if(free(x+dx,z))x+=dx;if(free(x,z+dz))z+=dz;camera.position.set(x,1.7,z);camera.rotation.set(pitch,yaw,0,'YXZ')}
@@ -290,6 +292,7 @@ function frame(now){
    aerialCameraDirty=false
   }
  }
- renderer.render(scene,topView?overhead:camera);requestAnimationFrame(frame)
+ renderer.render(scene,topView?overhead:camera)
+ if(!topView)requestFrame()
 }
-requestAnimationFrame(frame)
+requestFrame()
