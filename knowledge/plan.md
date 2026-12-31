@@ -20,6 +20,7 @@
 - `npm run build:pages` 最近已成功；`dist/` 由 `scripts/package-pages.cjs` 產生，包含網頁入口、打包程式與 Three.js 授權檔。
 - **線上發布已確認。** 2026-12-31（UTC）檢查 GitHub Actions 公開頁，最近兩次 Pages workflow 均成功；`https://yiqing705.github.io/NCKU_model/` 回應 HTTP 200。Settings 頁與 Pages API 受匿名存取限制，但成功部署證實 Actions 發布路徑已啟用。
 - **GIS 來源查核受阻。** 2026-12-31（UTC）官方 GIS 網站在命令列和瀏覽器都連線逾時；校園圖與建物分布 PDF 回應 HTTP 403。已記錄於 `references/README.md` 和 `knowledge/decision.md`，來源及資料再發布權仍未確認。
+- **互動與 Pages 檢查已更新。** 2026-12-31 推送後，Actions run #5 的 `build` 和 `deploy` 均成功；校區／建物定位測試在本機及部署前通過。
 
 ## 已完成
 
@@ -64,10 +65,11 @@
 
 - [x] 修正校區按鈕及目的地下拉選單的鳥瞰定位：所選校區／建物會置中取景；`npm test` 已通過定位互動檢查。
 - [ ] 校正步行碰撞、相機角度和行動裝置操作。
+- [x] 靜態鳥瞰時只在視角、取景範圍或視窗大小改變後重新計算 DOM 標籤位置；測試確認未變動的影格不再寫入標籤樣式。
 - [ ] 控制大型場景的繪製成本；確保低規格筆電與手機仍可載入及操作。
-- [x] 為成大入口的校區／建物定位加入自動化檢查，GitHub Actions 已設定於 Pages artifact 上傳與部署前執行；本機 `npm test` 通過，待確認推送後的 Actions run。
+- [x] 為成大入口的校區／建物定位加入自動化檢查，GitHub Actions 在 Pages artifact 上傳與部署前執行；本機 `npm test` 和 run #5 均成功。
 - [ ] 確認 Pages 使用 `dist/` artifact 發布，避免把本機依賴或未打包原始資料當成網站根目錄。
-- [ ] 每次推送 `main` 後檢查 Actions run；重大版本部署後再從 Pages 網址驗收。
+- [x] 推送本次互動修正後檢查 Actions run #5，`build`／測試和 `deploy` 均成功。後續每次推送 `main` 仍需檢查 run，重大版本再從 Pages 網址驗收。
 
 ## GitHub Actions 與 Pages 發布流程
 

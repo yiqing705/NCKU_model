@@ -195,7 +195,7 @@ flushInstances()
 
 const viewBounds=new T.OrthographicCamera(-1,1,1,-1,1,6000)
 viewBounds.up.set(0,0,-1)
-let x=-590,z=-64,yaw=0,pitch=.12,topView=true,tilted=true,keys={},drag=null,aerialFocus=null
+let x=-590,z=-64,yaw=0,pitch=.12,topView=true,tilted=true,keys={},drag=null,aerialFocus=null,aerialCameraDirty=true
 document.querySelector('#angle').textContent='切換正俯視'
 camera.position.set(x,85,z);camera.rotation.set(pitch,yaw,0,'YXZ')
 const mode=document.querySelector('#mode'),select=document.querySelector('#destination'),labelToggle=document.querySelector('#names')
@@ -211,12 +211,12 @@ function setNameVisibility(){
  document.body.classList.toggle('show-buildings',allNameMode)
  labelToggle.textContent=allNameMode?'隱藏樓名':'顯示樓名'
 }
-function toggle(){topView=!topView;if(topView)aerialFocus=null;document.body.classList.toggle('air',topView);mode.textContent=topView?'回到步行':'全校鳥瞰'}
+function toggle(){topView=!topView;if(topView){aerialFocus=null;aerialCameraDirty=true}document.body.classList.toggle('air',topView);mode.textContent=topView?'回到步行':'全校鳥瞰'}
 function focusAerial(x,z,width,depth){
- aerialFocus={x,z,width,depth};topView=true;document.body.classList.add('air');mode.textContent='回到步行'
+ aerialFocus={x,z,width,depth};aerialCameraDirty=true;topView=true;document.body.classList.add('air');mode.textContent='回到步行'
 }
 mode.onclick=toggle
-document.querySelector('#angle').onclick=()=>{tilted=!tilted;document.querySelector('#angle').textContent=tilted?'切換正俯視':'切換斜視'}
+document.querySelector('#angle').onclick=()=>{tilted=!tilted;aerialCameraDirty=true;document.querySelector('#angle').textContent=tilted?'切換正俯視':'切換斜視'}
 labelToggle.onclick=()=>{allNameMode=!allNameMode;setNameVisibility()}
 select.onchange=()=>{
  const value=select.value
@@ -250,7 +250,7 @@ function mapDraw(){
 }
 mapDraw()
 
-function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();aerialCameraDirty=true}
 onresize=resize;resize()
 const free=(u,v)=>Math.abs(u)<880&&Math.abs(v)<850&&!collision.some(([a,b,w,d])=>Math.abs(u-a)<w&&Math.abs(v-b)<d)
 onkeydown=e=>{keys[e.code]=true;if(e.code==='KeyM'&&!e.repeat)toggle()}
@@ -271,11 +271,14 @@ function frame(now){
  const f=Number(!!(keys.KeyW||keys.ArrowUp))-Number(!!(keys.KeyS||keys.ArrowDown)),s=Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft))
  if(!topView){const speed=dt*(keys.ShiftLeft?140:72)/Math.max(1,Math.hypot(f,s)),dx=speed*(s*Math.cos(yaw)-f*Math.sin(yaw)),dz=speed*(-f*Math.cos(yaw)-s*Math.sin(yaw));if(free(x+dx,z))x+=dx;if(free(x,z+dz))z+=dz;camera.position.set(x,1.7,z);camera.rotation.set(pitch,yaw,0,'YXZ')}
  else{
-  const viewWidth=aerialFocus?aerialFocus.width:1900,viewDepth=aerialFocus?aerialFocus.depth:1850
-  const unit=Math.max(viewWidth/innerWidth,viewDepth/Math.max(1,innerHeight-90)),w=innerWidth*unit/2,h=innerHeight*unit/2
-  const centerX=aerialFocus?aerialFocus.x:0,centerZ=aerialFocus?aerialFocus.z:0
-  Object.assign(overhead,{left:-w,right:w,top:h,bottom:-h});overhead.position.set(centerX,tilted?1900:2500,centerZ+(tilted?780:0));overhead.rotation.set(tilted?-Math.atan2(1900,780):-Math.PI/2,0,0);overhead.updateProjectionMatrix();overhead.updateMatrixWorld()
-  for(const [tag,pt] of places){const q=pt.clone().project(overhead);tag.style.left=(1+q.x)*50+'%';tag.style.top=(1-q.y)*50+'%'}
+  if(aerialCameraDirty){
+   const viewWidth=aerialFocus?aerialFocus.width:1900,viewDepth=aerialFocus?aerialFocus.depth:1850
+   const unit=Math.max(viewWidth/innerWidth,viewDepth/Math.max(1,innerHeight-90)),w=innerWidth*unit/2,h=innerHeight*unit/2
+   const centerX=aerialFocus?aerialFocus.x:0,centerZ=aerialFocus?aerialFocus.z:0
+   Object.assign(overhead,{left:-w,right:w,top:h,bottom:-h});overhead.position.set(centerX,tilted?1900:2500,centerZ+(tilted?780:0));overhead.rotation.set(tilted?-Math.atan2(1900,780):-Math.PI/2,0,0);overhead.updateProjectionMatrix();overhead.updateMatrixWorld()
+   for(const [tag,pt] of places){const q=pt.clone().project(overhead);tag.style.left=(1+q.x)*50+'%';tag.style.top=(1-q.y)*50+'%'}
+   aerialCameraDirty=false
+  }
  }
  renderer.render(scene,topView?overhead:camera);requestAnimationFrame(frame)
 }

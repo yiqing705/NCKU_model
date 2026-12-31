@@ -33,6 +33,17 @@ const viewport = {width: 1280, height: 800}
     await tick(1000)
     const mode = page.locator('#mode')
     assert.equal(await mode.innerText(), '回到步行')
+    await page.evaluate(() => {
+      const observer = new MutationObserver(() => {})
+      document.querySelectorAll('.tag').forEach(tag => {
+        observer.observe(tag, {attributes: true, attributeFilter: ['style']})
+      })
+      window.labelStyleObserver = observer
+    })
+    await tick(1016)
+    await tick(1032)
+    assert.equal(await page.evaluate(() => window.labelStyleObserver.takeRecords().length), 0,
+      'Aerial labels should not be repositioned on unchanged frames')
 
     await page.getByRole('button', {name: '成功校區', exact: true}).click()
     await tick(1100)
