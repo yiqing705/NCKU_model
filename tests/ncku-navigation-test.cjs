@@ -78,6 +78,36 @@ const viewport = {width: 1280, height: 800}
     assert.equal(await mode.innerText(), '回到步行')
     await tick(1500)
     console.log('NCKU campus and building navigation passed')
+
+    const mobilePage = await browser.newPage({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true})
+    await mobilePage.addInitScript(() => {
+      window.requestAnimationFrame = callback => { window.nextFrame = callback }
+    })
+    await mobilePage.goto(pathToFileURL(path.resolve('index.html')).href, {timeout: 90000})
+    await mobilePage.locator('#destination option[value="b:0"]').waitFor({state: 'attached'})
+    const mobileTick = time => mobilePage.evaluate(time => {
+      const callback = window.nextFrame
+      if (!callback) throw new Error('Mobile animation frame is not ready')
+      window.nextFrame = null
+      callback(time)
+    }, time)
+    await mobileTick(1000)
+    assert.equal(await mobilePage.locator('#pad').isVisible(), true, 'Touch movement pad should appear on mobile')
+    await mobilePage.getByRole('button', {name: '成功校區', exact: true}).click()
+    await mobileTick(1016)
+    await mobilePage.locator('#mode').click()
+    await mobileTick(1032)
+    const up = mobilePage.locator('#pad button[data-k="KeyW"]')
+    const padBox = await up.boundingBox()
+    assert.ok(padBox, 'Mobile forward control should be visible')
+    const mobileViewBefore = await mobilePage.locator('canvas').last().screenshot()
+    await mobilePage.mouse.move(padBox.x + padBox.width / 2, padBox.y + padBox.height / 2)
+    await mobilePage.mouse.down()
+    await mobileTick(1048)
+    await mobilePage.mouse.up()
+    assert.notDeepEqual(await mobilePage.locator('canvas').last().screenshot(), mobileViewBefore,
+      'Touch movement pad should move the camera from a campus selection')
+    console.log('NCKU mobile movement control passed')
   } finally {
     await browser.close()
   }
