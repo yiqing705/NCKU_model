@@ -14,7 +14,7 @@
 
 - WASD 或方向鍵移動，拖曳畫面環顧，Shift 快走。
 - 按 M 或「回到步行」／「全校鳥瞰」切換步行與全校視角。
-- 用左側選單或校區按鈕定位校區和建物。
+- 用左側選單或校區按鈕定位校區和建物；切回步行時會從建物周邊可行走的位置開始。
 - 「顯示樓名」可在鳥瞰時顯示完整建物標籤。
 - 右上角小圖顯示校區分佈。
 
@@ -28,6 +28,6 @@
 | `campus.js` | 打包後供入口頁載入 |
 | `docs/legacy-ccsh/` | 原始家齊高中建模紀錄封存 |
 
-安裝 Node.js 後執行 `npm ci`、`npm test` 和 `npm run build`。`npm test` 驗證成大校區與建物定位。家齊高中舊測試保留在 `npm run test:legacy`，但目前測試頁與入口已分流，舊測試需修復測試頁後才能使用。用 Chrome 開啟 `index.html` 可離線瀏覽。
+安裝 Node.js 後執行 `npm ci`、`npm test` 和 `npm run build`。`npm test` 驗證成大校區／建物定位，以及建物旁的步行起點。家齊高中舊測試保留在 `npm run test:legacy`，但目前測試頁與入口已分流，舊測試需修復測試頁後才能使用。用 Chrome 開啟 `index.html` 可離線瀏覽。
 
 原先家齊高中模型的程式與資料仍留在 `src/main.js` 和舊 `data/` 檔案中，入口建置已改用 `src/ncku.js` 與 `data/ncku-campus.json`。

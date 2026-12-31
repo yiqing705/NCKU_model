@@ -221,19 +221,19 @@ labelToggle.onclick=()=>{allNameMode=!allNameMode;setNameVisibility()}
 select.onchange=()=>{
  const value=select.value
  if(value.startsWith('c:')){
-  const g=destinationGroups.find(a=>a.campus===value.slice(2));x=g.center.x;z=g.center.z;pitch=.04;yaw=0
-  focusAerial(x,z,g.size[0]*1.35+80,g.size[1]*1.35+80)
+  const g=destinationGroups.find(a=>a.campus===value.slice(2));[x,z]=safeWalkPoint(g.center.x,g.center.z);pitch=.04;yaw=0
+  focusAerial(g.center.x,g.center.z,g.size[0]*1.35+80,g.size[1]*1.35+80)
  }else if(value.startsWith('b:')){
-  const b=sites[Number(value.slice(2))];x=b.x;z=b.z;yaw=Math.PI;pitch=.04
+  const b=sites[Number(value.slice(2))];[x,z]=safeWalkPoint(b.x,b.z,b);yaw=Math.atan2(x-b.x,z-b.z);pitch=.04
   const extent=Math.max(b.width*4+80,b.depth*4+80,b.height*2.5,260)
-  focusAerial(x,z,extent,extent)
+  focusAerial(b.x,b.z,extent,extent)
  }
  select.blur();select.value=''
 }
 document.querySelectorAll('[data-campus]').forEach(button=>button.onclick=()=>{
  const g=destinationGroups.find(a=>a.campus===button.dataset.campus);if(!g)return
- x=g.center.x;z=g.center.z;yaw=0;pitch=.04
- focusAerial(x,z,g.size[0]*1.35+80,g.size[1]*1.35+80)
+ [x,z]=safeWalkPoint(g.center.x,g.center.z);yaw=0;pitch=.04
+ focusAerial(g.center.x,g.center.z,g.size[0]*1.35+80,g.size[1]*1.35+80)
 })
 
 const overhead=new T.OrthographicCamera(-1000,1000,1000,-1000,1,6000)
@@ -253,6 +253,15 @@ mapDraw()
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();aerialCameraDirty=true}
 onresize=resize;resize()
 const free=(u,v)=>Math.abs(u)<880&&Math.abs(v)<850&&!collision.some(([a,b,w,d])=>Math.abs(u-a)<w&&Math.abs(v-b)<d)
+function safeWalkPoint(x,z,obstacle){
+ if(free(x,z))return [x,z]
+ const radius=obstacle?Math.hypot(obstacle.width/2+.8,obstacle.depth/2+.8)+3:12
+ for(let r=radius;r<=radius+200;r+=8)for(let i=0;i<24;i++){
+  const a=i*Math.PI/12,u=x+Math.cos(a)*r,v=z+Math.sin(a)*r
+  if(free(u,v))return [u,v]
+ }
+ return free(-860,830)?[-860,830]:[-860,-840]
+}
 onkeydown=e=>{keys[e.code]=true;if(e.code==='KeyM'&&!e.repeat)toggle()}
 onkeyup=e=>keys[e.code]=false
 onblur=()=>{keys={};drag=null}

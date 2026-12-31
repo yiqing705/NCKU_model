@@ -59,6 +59,13 @@ const viewport = {width: 1280, height: 800}
     await mode.click()
     assert.equal(await mode.innerText(), '全校鳥瞰')
     assert.equal(await page.locator('body').evaluate(el => el.classList.contains('air')), false)
+    await tick(1400)
+    const viewBeforeWalking = await page.locator('canvas').last().screenshot()
+    await page.keyboard.down('w')
+    await tick(1416)
+    await page.keyboard.up('w')
+    assert.notDeepEqual(await page.locator('canvas').last().screenshot(), viewBeforeWalking,
+      'Walking from a selected building should move the camera instead of starting inside its collision box')
 
     await page.getByRole('button', {name: '光復校區', exact: true}).click()
     await tick(1400)
