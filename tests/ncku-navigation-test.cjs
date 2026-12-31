@@ -33,6 +33,16 @@ const viewport = {width: 1280, height: 800}
     await tick(1000)
     const mode = page.locator('#mode')
     assert.equal(await mode.innerText(), '回到步行')
+    await mode.click()
+    await tick(1008)
+    const initialWalkingView = await page.locator('canvas').last().screenshot()
+    await page.keyboard.down('w')
+    await tick(1024)
+    await page.keyboard.up('w')
+    assert.notDeepEqual(await page.locator('canvas').last().screenshot(), initialWalkingView,
+      'The initial walking start should not trap the player inside a building')
+    await mode.click()
+    await tick(1040)
     await page.evaluate(() => {
       const observer = new MutationObserver(() => {})
       document.querySelectorAll('.tag').forEach(tag => {
@@ -40,8 +50,8 @@ const viewport = {width: 1280, height: 800}
       })
       window.labelStyleObserver = observer
     })
-    await tick(1016)
-    await tick(1032)
+    await tick(1056)
+    await tick(1072)
     assert.equal(await page.evaluate(() => window.labelStyleObserver.takeRecords().length), 0,
       'Aerial labels should not be repositioned on unchanged frames')
 

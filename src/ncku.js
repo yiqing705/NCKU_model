@@ -262,6 +262,7 @@ function safeWalkPoint(x,z,obstacle){
  }
  return free(-860,830)?[-860,830]:[-860,-840]
 }
+;[x,z]=safeWalkPoint(x,z)
 onkeydown=e=>{keys[e.code]=true;if(e.code==='KeyM'&&!e.repeat)toggle()}
 onkeyup=e=>keys[e.code]=false
 onblur=()=>{keys={};drag=null}
