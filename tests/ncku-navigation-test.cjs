@@ -44,7 +44,8 @@ const viewport = {width: 1280, height: 800}
     await mode.click()
     await tick(1040)
     await page.evaluate(() => {
-      const observer = new MutationObserver(() => {})
+      window.labelStyleMutations = 0
+      const observer = new MutationObserver(records => { window.labelStyleMutations += records.length })
       document.querySelectorAll('.tag').forEach(tag => {
         observer.observe(tag, {attributes: true, attributeFilter: ['style']})
       })
@@ -52,12 +53,22 @@ const viewport = {width: 1280, height: 800}
     })
     await tick(1056)
     await tick(1072)
-    assert.equal(await page.evaluate(() => window.labelStyleObserver.takeRecords().length), 0,
+    assert.equal(await page.evaluate(() => window.labelStyleMutations), 0,
       'Aerial labels should not be repositioned on unchanged frames')
 
     await page.getByRole('button', {name: '成功校區', exact: true}).click()
     await tick(1100)
     await assertFocused(page.locator('.campusTag').filter({hasText: '成功校區'}))
+    const angle = page.locator('#angle')
+    await page.evaluate(() => { window.labelStyleMutations = 0 })
+    await angle.click()
+    await tick(1110)
+    assert.equal(await angle.innerText(), '切換斜視')
+    assert.ok(await page.evaluate(() => window.labelStyleMutations) > 0,
+      'Changing the bird\'s-eye angle should reposition its labels')
+    await angle.click()
+    await tick(1120)
+    assert.equal(await angle.innerText(), '切換正俯視')
 
     await page.locator('#destination').selectOption({label: '總圖書館'})
     await tick(1200)
@@ -87,6 +98,12 @@ const viewport = {width: 1280, height: 800}
     await mode.click()
     assert.equal(await mode.innerText(), '回到步行')
     await tick(1500)
+    await page.evaluate(() => { window.labelStyleMutations = 0 })
+    await page.setViewportSize({width: 1024, height: 700})
+    await page.evaluate(() => window.dispatchEvent(new Event('resize')))
+    await tick(1516)
+    assert.ok(await page.evaluate(() => window.labelStyleMutations) > 0,
+      'Resizing the viewport should reframe the bird\'s-eye labels')
     console.log('NCKU campus and building navigation passed')
 
     const mobilePage = await browser.newPage({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true})
