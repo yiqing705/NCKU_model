@@ -3,9 +3,11 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "node tests/verify.cjs && node tests/plaza-test.cjs && node tests/track-test.cjs",
+    "test": "npm run test:ncku",
+    "test:ncku": "node tests/ncku-navigation-test.cjs",
     "build": "esbuild src/ncku.js --bundle --minify --outfile=campus.js",
-    "build:pages": "npm run build && node scripts/package-pages.cjs"
+    "build:pages": "npm run build && node scripts/package-pages.cjs",
+    "test:legacy": "node tests/verify.cjs && node tests/plaza-test.cjs && node tests/track-test.cjs"
   },
   "keywords": [],
   "author": "",

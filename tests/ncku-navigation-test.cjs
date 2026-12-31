@@ -1,0 +1,69 @@
+const assert = require('node:assert/strict')
+const {pathToFileURL} = require('node:url')
+const path = require('node:path')
+const {chromium} = require('playwright-core')
+
+const viewport = {width: 1280, height: 800}
+
+;(async () => {
+  const browser = await chromium.launch({channel: 'chrome', args: ['--enable-unsafe-swiftshader']})
+  try {
+    const page = await browser.newPage({viewport})
+    await page.addInitScript(() => {
+      window.requestAnimationFrame = callback => { window.nextFrame = callback }
+    })
+    await page.goto(pathToFileURL(path.resolve('index.html')).href, {timeout: 90000})
+    await page.locator('#destination option[value="b:0"]').waitFor({state: 'attached'})
+
+    const tick = time => page.evaluate(time => {
+      const callback = window.nextFrame
+      if (!callback) throw new Error('Campus animation frame is not ready')
+      window.nextFrame = null
+      callback(time)
+    }, time)
+    const assertFocused = async locator => {
+      const box = await locator.boundingBox()
+      assert.ok(box, 'Focused location label should be visible')
+      assert.ok(Math.abs(box.x + box.width / 2 - viewport.width / 2) < 90,
+        `Expected focused label near screen center; got x=${box.x + box.width / 2}`)
+      assert.ok(box.y + box.height > 0 && box.y < viewport.height,
+        `Focused label should remain in view; got y=${box.y}`)
+    }
+
+    await tick(1000)
+    const mode = page.locator('#mode')
+    assert.equal(await mode.innerText(), '回到步行')
+
+    await page.getByRole('button', {name: '成功校區', exact: true}).click()
+    await tick(1100)
+    await assertFocused(page.locator('.campusTag').filter({hasText: '成功校區'}))
+
+    await page.locator('#destination').selectOption({label: '總圖書館'})
+    await tick(1200)
+    assert.equal(await page.locator('#names').innerText(), '顯示樓名')
+    await page.locator('#names').click()
+    await tick(1300)
+    await assertFocused(page.locator('.buildingTag').filter({hasText: '總圖書館'}))
+
+    await mode.click()
+    assert.equal(await mode.innerText(), '全校鳥瞰')
+    assert.equal(await page.locator('body').evaluate(el => el.classList.contains('air')), false)
+
+    await page.getByRole('button', {name: '光復校區', exact: true}).click()
+    await tick(1400)
+    assert.equal(await mode.innerText(), '回到步行')
+    assert.equal(await page.locator('body').evaluate(el => el.classList.contains('air')), true)
+    await assertFocused(page.locator('.campusTag').filter({hasText: '光復校區'}))
+
+    await mode.click()
+    await mode.click()
+    assert.equal(await mode.innerText(), '回到步行')
+    await tick(1500)
+    console.log('NCKU campus and building navigation passed')
+  } finally {
+    await browser.close()
+  }
+})().catch(error => {
+  console.error(error)
+  process.exitCode = 1
+})

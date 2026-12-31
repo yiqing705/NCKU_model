@@ -28,6 +28,6 @@
 | `campus.js` | 打包後供入口頁載入 |
 | `docs/legacy-ccsh/` | 原始家齊高中建模紀錄封存 |
 
-安裝 Node.js 後執行 `npm ci`，再執行 `npm run build` 更新 `campus.js`。用 Chrome 開啟 `index.html` 可離線瀏覽。
+安裝 Node.js 後執行 `npm ci`、`npm test` 和 `npm run build`。`npm test` 驗證成大校區與建物定位；原家齊高中模型的舊測試可用 `npm run test:legacy` 執行。用 Chrome 開啟 `index.html` 可離線瀏覽。
 
 原先家齊高中模型的程式與資料仍留在 `src/main.js` 和舊 `data/` 檔案中，入口建置已改用 `src/ncku.js` 與 `data/ncku-campus.json`。

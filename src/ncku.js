@@ -147,7 +147,7 @@ for(let ci=0;ci<plan.campuses.length;ci++){
   collision.push([x,z,bw/2+.8,bd/2+.8])
   if(i%3===1||schoolType)collision.push([wingX,z-bd*.08,wingW/2+.8,wingD/2+.8])
  }
- destinationGroups.push({campus:campus.name,center:{x:cx,z:cz},buildings:centers})
+ destinationGroups.push({campus:campus.name,center:{x:cx,z:cz},size:[w,d],buildings:centers})
 }
 
 // Outdoor features visible on the campus plan.
@@ -195,7 +195,7 @@ flushInstances()
 
 const viewBounds=new T.OrthographicCamera(-1,1,1,-1,1,6000)
 viewBounds.up.set(0,0,-1)
-let x=-590,z=-64,yaw=0,pitch=.12,topView=true,tilted=true,keys={},drag=null
+let x=-590,z=-64,yaw=0,pitch=.12,topView=true,tilted=true,keys={},drag=null,aerialFocus=null
 document.querySelector('#angle').textContent='切換正俯視'
 camera.position.set(x,85,z);camera.rotation.set(pitch,yaw,0,'YXZ')
 const mode=document.querySelector('#mode'),select=document.querySelector('#destination'),labelToggle=document.querySelector('#names')
@@ -211,22 +211,29 @@ function setNameVisibility(){
  document.body.classList.toggle('show-buildings',allNameMode)
  labelToggle.textContent=allNameMode?'隱藏樓名':'顯示樓名'
 }
-function toggle(){topView=!topView;document.body.classList.toggle('air',topView);mode.textContent=topView?'回到步行':'全校鳥瞰'}
+function toggle(){topView=!topView;if(topView)aerialFocus=null;document.body.classList.toggle('air',topView);mode.textContent=topView?'回到步行':'全校鳥瞰'}
+function focusAerial(x,z,width,depth){
+ aerialFocus={x,z,width,depth};topView=true;document.body.classList.add('air');mode.textContent='回到步行'
+}
 mode.onclick=toggle
 document.querySelector('#angle').onclick=()=>{tilted=!tilted;document.querySelector('#angle').textContent=tilted?'切換正俯視':'切換斜視'}
 labelToggle.onclick=()=>{allNameMode=!allNameMode;setNameVisibility()}
 select.onchange=()=>{
  const value=select.value
  if(value.startsWith('c:')){
-  const g=destinationGroups.find(a=>a.campus===value.slice(2));x=g.center.x;z=g.center.z;pitch=-.55;yaw=0;camera.position.set(x,300,z+260)
+  const g=destinationGroups.find(a=>a.campus===value.slice(2));x=g.center.x;z=g.center.z;pitch=.04;yaw=0
+  focusAerial(x,z,g.size[0]*1.35+80,g.size[1]*1.35+80)
  }else if(value.startsWith('b:')){
-  const b=sites[Number(value.slice(2))];x=b.x;z=b.z;yaw=Math.PI;pitch=.04;camera.position.set(x-40,Math.max(56,b.height+12),z+b.depth/2+90)
+  const b=sites[Number(value.slice(2))];x=b.x;z=b.z;yaw=Math.PI;pitch=.04
+  const extent=Math.max(b.width*4+80,b.depth*4+80,b.height*2.5,260)
+  focusAerial(x,z,extent,extent)
  }
- if(!topView)toggle();select.blur();select.value=''
+ select.blur();select.value=''
 }
 document.querySelectorAll('[data-campus]').forEach(button=>button.onclick=()=>{
  const g=destinationGroups.find(a=>a.campus===button.dataset.campus);if(!g)return
- x=g.center.x;z=g.center.z;yaw=0;pitch=-.5;camera.position.set(x,450,z+390);if(!topView)toggle()
+ x=g.center.x;z=g.center.z;yaw=0;pitch=.04
+ focusAerial(x,z,g.size[0]*1.35+80,g.size[1]*1.35+80)
 })
 
 const overhead=new T.OrthographicCamera(-1000,1000,1000,-1000,1,6000)
@@ -264,8 +271,10 @@ function frame(now){
  const f=Number(!!(keys.KeyW||keys.ArrowUp))-Number(!!(keys.KeyS||keys.ArrowDown)),s=Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft))
  if(!topView){const speed=dt*(keys.ShiftLeft?140:72)/Math.max(1,Math.hypot(f,s)),dx=speed*(s*Math.cos(yaw)-f*Math.sin(yaw)),dz=speed*(-f*Math.cos(yaw)-s*Math.sin(yaw));if(free(x+dx,z))x+=dx;if(free(x,z+dz))z+=dz;camera.position.set(x,1.7,z);camera.rotation.set(pitch,yaw,0,'YXZ')}
  else{
-  const unit=Math.max(1900/innerWidth,1850/Math.max(1,innerHeight-90)),w=innerWidth*unit/2,h=innerHeight*unit/2
-  Object.assign(overhead,{left:-w,right:w,top:h,bottom:-h});overhead.position.set(0,tilted?1900:2500,tilted?780:0);overhead.rotation.set(tilted?-Math.atan2(1900,780):-Math.PI/2,0,0);overhead.updateProjectionMatrix();overhead.updateMatrixWorld()
+  const viewWidth=aerialFocus?aerialFocus.width:1900,viewDepth=aerialFocus?aerialFocus.depth:1850
+  const unit=Math.max(viewWidth/innerWidth,viewDepth/Math.max(1,innerHeight-90)),w=innerWidth*unit/2,h=innerHeight*unit/2
+  const centerX=aerialFocus?aerialFocus.x:0,centerZ=aerialFocus?aerialFocus.z:0
+  Object.assign(overhead,{left:-w,right:w,top:h,bottom:-h});overhead.position.set(centerX,tilted?1900:2500,centerZ+(tilted?780:0));overhead.rotation.set(tilted?-Math.atan2(1900,780):-Math.PI/2,0,0);overhead.updateProjectionMatrix();overhead.updateMatrixWorld()
   for(const [tag,pt] of places){const q=pt.clone().project(overhead);tag.style.left=(1+q.x)*50+'%';tag.style.top=(1-q.y)*50+'%'}
  }
  renderer.render(scene,topView?overhead:camera);requestAnimationFrame(frame)
